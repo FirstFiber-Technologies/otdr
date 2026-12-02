@@ -5,6 +5,9 @@ No install, no upload — parsing is 100% client-side, so your trace never leave
 
 🔗 **Live demo:** <https://firstfiber-technologies.github.io/otdr/>
 
+**More tools in this repo:**
+- 🧮 [FTTH Link Loss Calculator](https://firstfiber-technologies.github.io/otdr/calculator/) — optical power budget for PON / point-to-point
+
 Built by [FirstFiber Technologies](https://firstfibertech.com/) — OTDR manufacturer.
 
 ## Features
