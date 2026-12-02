@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FTTH Link Loss Calculator — optical power budget for PON / point-to-point</title>
+  <meta name="description" content="Free optical link loss calculator for FTTH and PON networks: fiber attenuation, splices, connectors, splitter ratio and system margin. Check whether your ONT receives enough power.">
+  <meta name="keywords" content="optical link budget calculator, ftth loss calculator, pon power budget, fiber attenuation calculator, splitter loss, gpon budget, xgs-pon budget">
+  <meta property="og:title" content="FTTH Link Loss Calculator">
+  <meta property="og:description" content="Calculate optical power budget: fiber, splices, connectors, splitters, margin and received power.">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://firstfiber-technologies.github.io/otdr/calculator/">
+  <style>
+    :root {
+      --navy: #1f3864; --navy-light: #2f4f8a; --orange: #e07a1f;
+      --text: #1f2937; --muted: #6b7280; --line: #e5e7eb;
+      --bg: #f8fafc; --panel: #fff; --ok: #0f7b3f; --bad: #b42318; --warn: #b54708;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text); background: var(--bg); line-height: 1.55; }
+    a { color: var(--navy-light); }
+    .site-header { display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 28px; background: var(--panel); border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 8px;
+      background: var(--navy); color: #fff; font-weight: 700; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+    .brand-text strong { font-size: 17px; }
+    .brand-text span { font-size: 12px; color: var(--muted); }
+    .site-nav { display: flex; gap: 18px; font-size: 14px; }
+    .site-nav a { text-decoration: none; color: var(--muted); }
+    .site-nav a:hover { color: var(--navy); }
+    main { max-width: 1080px; margin: 0 auto; padding: 34px 20px 60px; }
+    h1 { font-size: 30px; margin: 0 0 10px; color: var(--navy); letter-spacing: -0.3px; }
+    .lead { margin: 0 0 26px; color: var(--muted); max-width: 760px; }
+    .layout { display: grid; grid-template-columns: 1.05fr 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+    .panel h2 { font-size: 16px; margin: 0 0 14px; color: var(--navy); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase;
+      letter-spacing: .4px; margin-bottom: 4px; }
+    .row { display: flex; gap: 8px; }
+    input, select { width: 100%; padding: 8px 10px; border: 1px solid #cfd8e3; border-radius: 8px;
+      font-size: 14px; color: var(--text); background: #fff; }
+    input:focus, select:focus { outline: 2px solid #c9d8f2; border-color: var(--navy-light); }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .preset { border: 1px solid var(--navy); background: #fff; color: var(--navy); border-radius: 20px;
+      padding: 6px 12px; font-size: 12px; cursor: pointer; }
+    .preset:hover { background: #eef2f8; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--panel); }
+    .card-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+    .card-value { font-size: 22px; font-weight: 600; color: var(--navy); margin-top: 4px; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+    .status { border-radius: 12px; padding: 14px 16px; font-weight: 600; margin-bottom: 16px; }
+    .status.pass { background: #e8f7ee; border: 1px solid #b7e2c7; color: var(--ok); }
+    .status.fail { background: #fdecea; border: 1px solid #f5c2c2; color: var(--bad); }
+    .status.warn { background: #fff7e6; border: 1px solid #f3d79b; color: var(--warn); }
+    .status small { display: block; font-weight: 400; color: inherit; opacity: .85; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #f1f3f6; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tfoot td { font-weight: 600; border-top: 2px solid var(--line); }
+    .hint { color: var(--muted); font-size: 13px; }
+    .notes { margin-top: 26px; }
+    .notes h2 { font-size: 16px; color: var(--navy); }
+    .notes ul { margin: 8px 0 0 18px; padding: 0; color: var(--muted); font-size: 14px; }
+    .site-footer { border-top: 1px solid var(--line); background: var(--panel); padding: 18px 20px 26px;
+      text-align: center; color: var(--muted); font-size: 13px; }
+    .site-footer p { margin: 4px 0; }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "FTTH Link Loss Calculator",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "description": "Optical link budget calculator for PON and point-to-point fiber networks.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+</head>
+<body>
+<header class="site-header">
+  <div class="brand">
+    <span class="brand-mark">FF</span>
+    <div class="brand-text">
+      <strong>Link Loss Calculator</strong>
+      <span>by <a href="https://firstfibertech.com/" target="_blank" rel="noopener">FirstFiber Technologies</a></span>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="../">SOR Reader</a>
+    <a href="https://firstfibertech.com/" target="_blank" rel="noopener">Website</a>
+    <a href="https://github.com/FirstFiber-Technologies/otdr" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <h1>FTTH link loss calculator</h1>
+  <p class="lead">Estimate the optical power budget of a fiber link — fiber attenuation, splices, connectors,
+    splitter ratio and system margin — and check whether the receiver gets enough power.</p>
+
+  <div class="presets">
+    <button class="preset" data-preset="gpon">GPON (Class B+)</button>
+    <button class="preset" data-preset="xgspon">XGS-PON</button>
+    <button class="preset" data-preset="p2p">Point-to-point 10G</button>
+    <button class="preset" data-preset="ftth1x32">FTTH 1×32 splitter</button>
+  </div>
+
+  <div class="layout">
+    <section class="panel">
+      <h2>Link parameters</h2>
+
+      <div class="field">
+        <label for="txPower">Transmitter output power (dBm)</label>
+        <input id="txPower" type="number" step="0.1" value="3">
+      </div>
+
+      <div class="field">
+        <label for="rxSens">Receiver sensitivity (dBm)</label>
+        <input id="rxSens" type="number" step="0.1" value="-27">
+      </div>
+
+      <div class="field">
+        <label for="wavelength">Wavelength</label>
+        <select id="wavelength">
+          <option value="1310">1310 nm</option>
+          <option value="1490" selected>1490 nm</option>
+          <option value="1550">1550 nm</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="fiberLength">Fiber length (km)</label>
+        <input id="fiberLength" type="number" step="0.1" value="10">
+      </div>
+
+      <div class="field">
+        <label for="attenuation">Fiber attenuation (dB/km)</label>
+        <input id="attenuation" type="number" step="0.01" value="0.25">
+      </div>
+
+      <div class="field">
+        <div class="row">
+          <div style="flex:1">
+            <label for="splices">Splices</label>
+            <input id="splices" type="number" step="1" min="0" value="6">
+          </div>
+          <div style="flex:1">
+            <label for="spliceLoss">Loss per splice (dB)</label>
+            <input id="spliceLoss" type="number" step="0.01" value="0.1">
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="row">
+          <div style="flex:1">
+            <label for="connectors">Connectors</label>
+            <input id="connectors" type="number" step="1" min="0" value="4">
+          </div>
+          <div style="flex:1">
+            <label for="connectorLoss">Loss per connector (dB)</label>
+            <input id="connectorLoss" type="number" step="0.01" value="0.3">
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="splitter">Splitter</label>
+        <select id="splitter">
+          <option value="0">None</option>
+          <option value="3.5">1×2 (3.5 dB)</option>
+          <option value="7.2">1×4 (7.2 dB)</option>
+          <option value="10.5">1×8 (10.5 dB)</option>
+          <option value="13.6" selected>1×16 (13.6 dB)</option>
+          <option value="16.5">1×32 (16.5 dB)</option>
+          <option value="20.5">1×64 (20.5 dB)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="extraLoss">Other loss — connectors at ODF, WDM, etc. (dB)</label>
+        <input id="extraLoss" type="number" step="0.1" value="0">
+      </div>
+
+      <div class="field">
+        <label for="margin">Design margin (dB)</label>
+        <input id="margin" type="number" step="0.1" value="3">
+      </div>
+    </section>
+
+    <section>
+      <div id="status" class="status pass">—</div>
+
+      <div class="cards">
+        <div class="card">
+          <div class="card-label">Total link loss</div>
+          <div class="card-value" id="totalLoss">—</div>
+          <div class="card-sub">dB</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Received power</div>
+          <div class="card-value" id="rxPower">—</div>
+          <div class="card-sub">dBm</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Power margin</div>
+          <div class="card-value" id="powerMargin">—</div>
+          <div class="card-sub">dB above sensitivity</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Loss breakdown</h2>
+        <table>
+          <thead>
+          <tr><th>Component</th><th style="text-align:right">Qty</th><th style="text-align:right">Loss (dB)</th></tr>
+          </thead>
+          <tbody id="breakdown"></tbody>
+          <tfoot>
+          <tr><td>Total</td><td></td><td class="num" id="breakdownTotal">—</td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="notes">
+    <h2>How the calculation works</h2>
+    <ul>
+      <li><strong>Total loss</strong> = fiber length × attenuation + splices × splice loss + connectors × connector loss
+        + splitter loss + other loss + design margin.</li>
+      <li><strong>Received power</strong> = transmitter power − total loss. The link passes when received power is
+        at or above the receiver sensitivity.</li>
+      <li><strong>Typical attenuation:</strong> 1310 nm ≈ 0.35 dB/km, 1490 nm ≈ 0.25 dB/km, 1550 nm ≈ 0.20 dB/km
+        (G.652.D fiber, installed cable).</li>
+      <li><strong>Typical losses:</strong> fusion splice 0.05–0.1 dB, connector 0.2–0.3 dB, 1×16 splitter ≈ 13.6 dB.</li>
+      <li>Always keep a design margin (2–3 dB) for ageing, repairs and additional splices.</li>
+    </ul>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>All calculations run in your browser — no data is sent anywhere.</p>
+  <p>Tool by <a href="https://firstfibertech.com/" target="_blank" rel="noopener">FirstFiber Technologies</a>
+    · MIT License · <a href="https://github.com/FirstFiber-Technologies/otdr" target="_blank" rel="noopener">source code</a></p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  var ATTEN = { '1310': 0.35, '1490': 0.25, '1550': 0.20 };
+
+  var PRESETS = {
+    gpon:    { tx: 3,    rx: -27, wl: '1490', len: 10, att: 0.25, sp: 6, spl: 0.1, cn: 4, cnl: 0.3, split: '13.6', extra: 0, margin: 3 },
+    xgspon:  { tx: 4,    rx: -28, wl: '1577', len: 10, att: 0.25, sp: 6, spl: 0.1, cn: 4, cnl: 0.3, split: '16.5', extra: 0, margin: 3 },
+    p2p:     { tx: 0,    rx: -24, wl: '1550', len: 40, att: 0.20, sp: 20, spl: 0.1, cn: 2, cnl: 0.3, split: '0', extra: 0, margin: 3 },
+    ftth1x32:{ tx: 3,    rx: -27, wl: '1490', len: 5,  att: 0.25, sp: 3, spl: 0.1, cn: 3, cnl: 0.3, split: '16.5', extra: 0.5, margin: 2 }
+  };
+
+  function num(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : 0; }
+
+  function fmt(v, d) { return (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); }
+
+  function calc() {
+    var tx = num('txPower');
+    var rxSens = num('rxSens');
+    var wl = $('wavelength').value;
+    var len = num('fiberLength');
+    var att = num('attenuation');
+    var sp = num('splices');
+    var spl = num('spliceLoss');
+    var cn = num('connectors');
+    var cnl = num('connectorLoss');
+    var split = parseFloat($('splitter').value) || 0;
+    var extra = num('extraLoss');
+    var margin = num('margin');
+
+    var fiberLoss = len * att;
+    var spliceLoss = sp * spl;
+    var connLoss = cn * cnl;
+    var total = fiberLoss + spliceLoss + connLoss + split + extra + margin;
+    var rxPower = tx - total;
+    var powerMargin = rxPower - rxSens;
+
+    var rows = [
+      ['Fiber (' + len + ' km × ' + att + ' dB/km)', len + ' km', fiberLoss],
+      ['Splices', String(sp), spliceLoss],
+      ['Connectors', String(cn), connLoss],
+      ['Splitter', split ? split + ' dB' : '—', split],
+      ['Other loss', '—', extra],
+      ['Design margin', '—', margin]
+    ];
+    var html = '';
+    rows.forEach(function (r) {
+      html += '<tr><td>' + r[0] + '</td><td class="num">' + r[1] + '</td><td class="num">' + fmt(r[2], 2) + '</td></tr>';
+    });
+    $('breakdown').innerHTML = html;
+    $('breakdownTotal').textContent = fmt(total, 2);
+
+    $('totalLoss').textContent = fmt(total, 2);
+    $('rxPower').textContent = fmt(rxPower, 2);
+    $('powerMargin').textContent = fmt(powerMargin, 2);
+
+    var st = $('status');
+    if (powerMargin >= 3) {
+      st.className = 'status pass';
+      st.innerHTML = 'PASS — link budget is healthy<small>Received ' + fmt(rxPower, 2) +
+        ' dBm, ' + fmt(powerMargin, 2) + ' dB above receiver sensitivity.</small>';
+    } else if (powerMargin >= 0) {
+      st.className = 'status warn';
+      st.innerHTML = 'MARGINAL — link works but with little headroom<small>Only ' + fmt(powerMargin, 2) +
+        ' dB margin; consider lowering splitter ratio or reducing splices/connectors.</small>';
+    } else {
+      st.className = 'status fail';
+      st.innerHTML = 'FAIL — receiver will not get enough power<small>Short by ' + fmt(-powerMargin, 2) +
+        ' dB; reduce splitter ratio, shorten the link or use a higher-power transmitter.</small>';
+    }
+  }
+
+  function applyPreset(name) {
+    var p = PRESETS[name];
+    if (!p) return;
+    $('txPower').value = p.tx;
+    $('rxSens').value = p.rx;
+    $('wavelength').value = p.wl === '1577' ? '1550' : p.wl;
+    $('fiberLength').value = p.len;
+    $('attenuation').value = p.att;
+    $('splices').value = p.sp;
+    $('spliceLoss').value = p.spl;
+    $('connectors').value = p.cn;
+    $('connectorLoss').value = p.cnl;
+    $('splitter').value = p.split;
+    $('extraLoss').value = p.extra;
+    $('margin').value = p.margin;
+    calc();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var inputs = document.querySelectorAll('input, select');
+    for (var i = 0; i < inputs.length; i++) {
+      inputs[i].addEventListener('input', calc);
+      inputs[i].addEventListener('change', calc);
+    }
+    var buttons = document.querySelectorAll('.preset');
+    for (var j = 0; j < buttons.length; j++) {
+      buttons[j].addEventListener('click', function () {
+        applyPreset(this.getAttribute('data-preset'));
+      });
+    }
+    // wavelength change also resets attenuation to the typical value
+    $('wavelength').addEventListener('change', function () {
+      var v = this.value;
+      if (ATTEN[v] && (num('attenuation') === 0.35 || num('attenuation') === 0.25 || num('attenuation') === 0.20)) {
+        $('attenuation').value = ATTEN[v];
+      }
+      calc();
+    });
+    calc();
+  });
+})();
+</script>
+</body>
+</html>
