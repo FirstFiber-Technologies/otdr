@@ -63,10 +63,17 @@
   };
 
   function fmtDate(unix) {
-    if (!unix || unix < 946684800) return '';
+    if (!unix || unix < 315532800) return ''; // before 1980 => not set
     var d = new Date(unix * 1000);
     if (isNaN(d.getTime())) return '';
     return d.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+  }
+
+  // SR-4731 stores wavelength in 0.1 nm units; some legacy v1 exporters store plain nm.
+  function wavelengthNm(raw) {
+    var nm = raw * 0.1;
+    if (nm < 300 && raw >= 300) nm = raw; // e.g. 1310 stored as nm
+    return nm.toFixed(1) + ' nm';
   }
 
   function fiberTypeName(val) {
@@ -88,7 +95,7 @@
     if (format === 1) {
       out.cableId = r.str();
       out.fiberId = r.str();
-      out.wavelength = r.u16() + ' nm';
+      out.wavelength = wavelengthNm(r.u16());
       out.locationA = r.str();
       out.locationB = r.str();
       out.cableCode = r.str();
@@ -100,7 +107,7 @@
       out.cableId = r.str();
       out.fiberId = r.str();
       out.fiberType = fiberTypeName(r.u16());
-      out.wavelength = r.u16() + ' nm';
+      out.wavelength = wavelengthNm(r.u16());
       out.locationA = r.str();
       out.locationB = r.str();
       out.cableCode = r.str();
@@ -129,7 +136,7 @@
     var out = {};
     out.dateTime = fmtDate(r.u32());
     out.units = r.chars(2).replace(/\0/g, '').trim();
-    out.wavelength = (r.u16() * 0.1).toFixed(1) + ' nm';
+    out.wavelength = wavelengthNm(r.u16());
     out.acquisitionOffset = r.i32();
     if (format === 2) out.acquisitionOffsetDistance = r.i32();
     out.numPulseWidths = r.u16();
