@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOR Reader — open OTDR .sor trace files online (no upload)</title>
+  <meta name="description" content="Free online OTDR .sor trace viewer. Parse Telcordia SR-4731 (Bellcore) files in your browser: trace curve, event table, total loss and ORL. Nothing is uploaded.">
+  <meta name="keywords" content="sor file viewer, otdr trace viewer, open sor file, telcordia sr-4731, otdr sor reader, fiber trace, event table, orl">
+  <meta property="og:title" content="SOR Reader — OTDR .sor trace viewer">
+  <meta property="og:description" content="Open OTDR .sor trace files directly in your browser. 100% client-side, no upload.">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "SOR Reader",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (browser)",
+    "description": "Browser-based OTDR .sor trace viewer for Telcordia SR-4731 files.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+</head>
+<body>
+<header class="site-header">
+  <div class="brand">
+    <span class="brand-mark">FF</span>
+    <div class="brand-text">
+      <strong>SOR Reader</strong>
+      <span>by <a href="https://firstfibertech.com/" target="_blank" rel="noopener">FirstFiber Technologies</a></span>
+    </div>
+  </div>
+  <nav class="site-nav">
+    <a href="https://firstfibertech.com/" target="_blank" rel="noopener">Website</a>
+    <a href="https://github.com/FirstFiber-Technologies/otdr" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Open your OTDR <code>.sor</code> trace in the browser</h1>
+    <p class="lead">Parse Telcordia SR-4731 (Bellcore) trace files — curve, events, loss and ORL.
+      <strong>100% client-side: your file never leaves this device.</strong></p>
+  </section>
+
+  <section id="drop" class="dropzone" role="button" tabindex="0" aria-label="Drop an OTDR .sor file here">
+    <div class="drop-inner">
+      <div class="drop-icon">⇪</div>
+      <p><strong>Drop a .sor file here</strong> or click to choose</p>
+      <p class="hint">Supported: Telcordia SR-4731 v1 / v2 · typical vendor exports (EXFO, Viavi, Yokogawa, …)</p>
+    </div>
+    <input id="fileInput" type="file" accept=".sor,.SOR,application/octet-stream" hidden>
+  </section>
+
+  <div id="error" class="error" hidden></div>
+
+  <section id="results" hidden>
+    <div class="result-head">
+      <h2>Trace result</h2>
+      <div class="result-actions">
+        <button id="exportBtn" class="btn" disabled>Export events CSV</button>
+        <button id="exportJsonBtn" class="btn btn-ghost" disabled>Export JSON</button>
+      </div>
+    </div>
+    <p class="file-meta"><span id="fileName"></span> · <span id="fileMeta"></span></p>
+
+    <div id="summary" class="summary"></div>
+
+    <div id="chartSection" class="panel" hidden>
+      <h3>Trace curve</h3>
+      <canvas id="chart" class="chart"></canvas>
+      <p class="hint">Vertical dashed lines mark detected events.</p>
+    </div>
+
+    <div id="eventsSection" class="panel" hidden>
+      <h3>Event table</h3>
+      <div class="table-wrap">
+        <table class="events-table">
+          <thead>
+          <tr>
+            <th>#</th><th>Distance</th><th>Splice loss (dB)</th><th>Reflectance (dB)</th>
+            <th>Slope (dB/km)</th><th>Type</th><th>Comments</th>
+          </tr>
+          </thead>
+          <tbody id="eventsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="params" class="panel"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p><strong>Privacy:</strong> all parsing happens in your browser. No file, name or trace data is sent to a server.</p>
+  <p>SOR Reader is an open-source tool by
+    <a href="https://firstfibertech.com/" target="_blank" rel="noopener">FirstFiber Technologies</a>
+    · MIT License · <a href="https://github.com/FirstFiber-Technologies/otdr" target="_blank" rel="noopener">source code</a></p>
+</footer>
+
+<script src="js/sor-parser.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
